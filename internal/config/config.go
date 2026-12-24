@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/shellghostt/queuelens/internal/analytics"
 	"github.com/shellghostt/queuelens/internal/lifecycle"
 )
 
@@ -70,18 +71,20 @@ const (
 
 // Config is the resolved configuration.
 type Config struct {
-	HTTPAddr    string
-	PostgresDSN string
-	RedisURL    string
-	AdminToken  string
-	Adapters    []string
-	PollEvery   time.Duration
-	BufferSize  int
-	BatchSize   int
-	FlushEvery  time.Duration
-	LogLevel    string
-	Lifecycle   lifecycle.Policy
-	Dashboard   DashboardAccess
+	HTTPAddr                           string
+	PostgresDSN                        string
+	RedisURL                           string
+	AdminToken                         string
+	Adapters                           []string
+	PollEvery                          time.Duration
+	BufferSize                         int
+	BatchSize                          int
+	FlushEvery                         time.Duration
+	LogLevel                           string
+	Lifecycle                          lifecycle.Policy
+	Dashboard                          DashboardAccess
+	Analytics                          analytics.Policy
+	AlertWebhookURL, AlertWebhookToken string
 }
 
 // Error is a configuration problem. It is a usage error, not a runtime one.
@@ -196,6 +199,9 @@ func LoadFrom(environ []string) (Config, error) {
 		cfg.FlushEvery = parsed
 	}
 
+	if err := loadAnalytics(env, &cfg); err != nil {
+		return Config{}, err
+	}
 	if err := loadLifecycle(env, &cfg.Lifecycle); err != nil {
 		return Config{}, err
 	}

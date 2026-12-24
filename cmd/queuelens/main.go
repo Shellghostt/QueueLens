@@ -28,6 +28,7 @@ import (
 
 	"github.com/shellghostt/queuelens/internal/adapter"
 	"github.com/shellghostt/queuelens/internal/adapter/bullmq"
+	"github.com/shellghostt/queuelens/internal/analytics"
 	"github.com/shellghostt/queuelens/internal/api"
 	"github.com/shellghostt/queuelens/internal/collector"
 	"github.com/shellghostt/queuelens/internal/config"
@@ -119,6 +120,9 @@ func runServe(args []string) error {
 		return err
 	}
 	defer db.Close()
+	if err = db.SetAnalyticsPolicy(cfg.Analytics); err != nil {
+		return err
+	}
 
 	if !*skipMigrate {
 		if err := db.Migrate(ctx); err != nil {
@@ -128,9 +132,10 @@ func runServe(args []string) error {
 	if err := db.EnsurePartitions(ctx, time.Now().UTC()); err != nil {
 		return err
 	}
+	var webhook *analytics.Webhook
 	backgroundCtx, cancelBackground := context.WithCancel(ctx)
 	var background sync.WaitGroup
-	defer func() { cancelBackground(); background.Wait() }()
+	defer func() { cancelBackground(); background.Wait(); webhook.Close() }()
 	background.Go(func() { db.RunProjection(backgroundCtx, cfg.Lifecycle, logger) })
 	background.Go(func() { db.RunMaintenance(backgroundCtx, cfg.Lifecycle, logger) })
 
@@ -146,6 +151,24 @@ func runServe(args []string) error {
 	defer ingest.Stop()
 
 	queueStore := queues.NewStore()
+	analyticsReader := store.NewAnalyticsReader(db, func(name string) *analytics.BrokerSample {
+		v := queueStore.Get(name)
+		if v == nil {
+			return nil
+		}
+		return &analytics.BrokerSample{Depth: v.Depth, At: v.UpdatedAt, Stale: v.Stale}
+	}, cfg.PollEvery, cfg.Lifecycle.HistoryRetention)
+	webhook, err = analytics.NewWebhook(cfg.AlertWebhookURL, cfg.AlertWebhookToken, nil)
+	if err != nil {
+		return err
+	}
+	var sender analytics.Sender
+	if webhook != nil {
+		sender = webhook
+	}
+	background.Go(func() { db.RunAnalytics(backgroundCtx, logger) })
+	background.Go(func() { analyticsReader.RunAlerts(backgroundCtx, logger) })
+	background.Go(func() { db.RunNotifications(backgroundCtx, sender, logger) })
 
 	adapters, err := buildAdapters(ctx, cfg)
 	if err != nil {
@@ -171,6 +194,7 @@ func runServe(args []string) error {
 		Heartbeat:       db.Heartbeat,
 		Lifecycle:       reader,
 		Dashboard:       reader,
+		Analytics:       analyticsReader,
 		DashboardAccess: cfg.Dashboard,
 		DashboardAssets: web.Assets(),
 	})

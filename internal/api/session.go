@@ -167,10 +167,18 @@ func (s *Server) registerBrowser(router chi.Router, access config.DashboardAcces
 		w.Header().Set("Cache-Control", "no-store")
 		w.WriteHeader(http.StatusNoContent)
 	})
-	for _, view := range []string{"overview", "queues", "queue", "jobs", "job", "workers"} {
+	for _, view := range []string{"overview", "queues", "queue", "jobs", "job", "workers", "analytics", "alerts", "alert-rules"} {
 		handler := s.handleDashboard(view)
 		if view == "workers" {
 			handler = s.handleDashboardWorkers
+		}
+		switch view {
+		case "analytics":
+			handler = s.handleAnalytics
+		case "alerts":
+			handler = s.handleAlertHistory
+		case "alert-rules":
+			handler = s.handleAlertRules
 		}
 		router.Get("/dashboard/api/"+view, func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Cache-Control", "no-store")
