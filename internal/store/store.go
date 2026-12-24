@@ -6,14 +6,34 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/shellghostt/queuelens/internal/analytics"
 	"github.com/shellghostt/queuelens/migrations"
 )
 
 // Store is the PostgreSQL-backed event store.
-type Store struct{ pool *pgxpool.Pool }
+type Store struct {
+	pool            *pgxpool.Pool
+	rollupRetention atomic.Int64
+}
+
+func (s *Store) SetAnalyticsPolicy(policy analytics.Policy) error {
+	if err := policy.Validate(); err != nil {
+		return err
+	}
+	s.rollupRetention.Store(int64(policy.Retention))
+	return nil
+}
+func (s *Store) analyticsPolicy() analytics.Policy {
+	value := s.rollupRetention.Load()
+	if value == 0 {
+		return analytics.DefaultPolicy()
+	}
+	return analytics.Policy{Retention: time.Duration(value)}
+}
 
 // New connects to PostgreSQL and verifies the connection.
 func New(ctx context.Context, dsn string) (*Store, error) {
