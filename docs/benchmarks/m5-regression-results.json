@@ -1,6 +1,6 @@
 {
   "date": "2026-12-25",
-  "status": "local_only_hosted_ci_pending",
+  "status": "published_source_ci_passed_local_measurements_retained",
   "m4_regression": {
     "accepted_events": 2871,
     "arch": "amd64",
@@ -2258,5 +2258,25 @@
     "concurrent_cycles": 24,
     "query_plan": "Limit  (cost=0.42..1090.22 rows=691 width=12)  ->  Index Scan using metrics_hourly_pkey on metrics_hourly  (cost=0.42..1090.22 rows=691 width=12)        Index Cond: ((queue = 'bench-000'::text) AND (bucket >= '2026-11-24 22:00:00+00'::timestamp with time zone) AND (bucket < '2026-12-24 22:00:00+00'::timestamp with time zone))",
     "latency_samples": "aggregate_only; raw individual M5 HTTP samples were not emitted by this harness"
+  },
+  "hosted_ci": {
+    "source": "51146a88d3a099838132e2e1861e7c7a9b1e48e4",
+    "url": "https://github.com/Shellghostt/QueueLens/actions/runs/51676513194",
+    "successful_jobs": 9,
+    "analytics": {
+      "rollup_rows": 72000,
+      "queues": 100,
+      "hours": 720,
+      "requests": 100,
+      "warmup_requests": 5,
+      "p50_ms": 4.045,
+      "p95_ms": 4.77,
+      "max_ms": 6.389,
+      "concurrent_cycles": 33,
+      "heap_before": 1081688,
+      "heap_after": 1163304,
+      "goroutines_before": 4,
+      "goroutines_after": 5
+    }
   }
 }

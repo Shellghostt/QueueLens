@@ -6,11 +6,11 @@
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 ![Go](https://img.shields.io/badge/go-1.26-00ADD8?logo=go&logoColor=white)
 
-**Status: M4 merged; M5 implemented and locally verified on `feat/m5-implementation`.**
+**Status: M4 merged; M5 published on `feat/m5-implementation` with all nine CI checks passing at `51146a8`.**
 QueueLens now includes corrected hourly rollups, weighted duration percentiles, versioned alert
 rules, durable HTTPS notifications, authenticated queue metrics and read-only analytics/history views.
 Missing telemetry remains unknown. [M5 validation](docs/testing/m5-analytics.md) records local checks;
-publication and hosted CI remain pending.
+[Hosted CI](https://github.com/Shellghostt/QueueLens/actions/runs/51676513194) passed; M5 remains unmerged.
 M1–M3 remain merged into main.
 M3 merged through [PR #2](https://github.com/Shellghostt/QueueLens/pull/2) at `12b5940`.
 All eight [post-merge CI jobs](https://github.com/Shellghostt/QueueLens/actions/runs/43823539904)
@@ -40,8 +40,8 @@ job lifecycle directly: enqueued, started, retried, failed, stalled, completed.
 | Checked monthly partition maintenance and raw/history retention | M3 | **Done (merged)** |
 | Bounded dashboard queries, selected-outcome metrics and job timelines | M4 | **Merged** |
 | Separate read-only browser session and bounded polling React UI | M4 | **Merged** |
-| Historical performance analytics | M5 | Locally verified; CI pending |
-| Configurable alerting | M5 | Locally verified; CI pending |
+| Historical performance analytics | M5 | Verified locally and in CI; unmerged |
+| Configurable alerting | M5 | Verified locally and in CI; unmerged |
 | Second queue adapter (Asynq) | M6 | Not started |
 
 ## Architecture
@@ -319,7 +319,7 @@ and [validation](docs/testing/m4-dashboard.md) record the locally implemented da
 | M2 | Worker instrumentation and heartbeat storage | **Done (merged)** |
 | M3 | Persistent identity, lifecycle evidence and checked retention | **Done (merged)** |
 | M4 | Dashboard with queue state and job timelines | **Merged** |
-| M5 | Historical rollups, metrics and alerts | Locally verified; CI pending |
+| M5 | Historical rollups, metrics and alerts | Verified locally and in CI; unmerged |
 | M6 | Horizontal scaling and Asynq adapter | Not started |
 
 This roadmap mirrors [docs/PLAN.md](docs/PLAN.md) section 11. If the two disagree, the plan is correct and

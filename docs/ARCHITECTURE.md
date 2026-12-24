@@ -1,6 +1,6 @@
 # QueueLens Architecture
 
-**Status: M4 merged at `40aabed`; M5 locally verified, publication and hosted CI pending.**
+**Status: M4 merged at `40aabed`; M5 published and verified locally and in [CI](https://github.com/Shellghostt/QueueLens/actions/runs/51676513194) at `51146a8`, unmerged.**
 M1–M3 remain complete and merged into main, with local and post-merge CI verification.
 [PR #2](https://github.com/Shellghostt/QueueLens/pull/2) merged at `12b5940` with the exact tested M3 tree.
 The collector, BullMQ adapter, both SDKs, producer-identity ledger, bounded job projections,

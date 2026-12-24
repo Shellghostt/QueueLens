@@ -12,7 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - M5 bounded corrected hourly rollups, weighted real-duration histograms, versioned
   alert rules/episodes, leased HTTPS delivery, private queue metrics and read-only
   analytics/history views under accepted ADR 0012. Local checks and 30-day gate pass;
-  publication/hosted CI pending. [Validation](docs/testing/m5-analytics.md).
+  all nine hosted CI checks pass at published `51146a8`. M5 remains unmerged.
+  [Validation](docs/testing/m5-analytics.md).
 
 - M4 bounded dashboard queue/job/attempt reads and indexed selected-outcome metric windows under
   accepted [ADR 0011](docs/adr/0011-m4-query-and-dashboard-contract.md). Migration 0004 preserves

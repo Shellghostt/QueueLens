@@ -1,7 +1,7 @@
 # M5 analytics measurements — 2026-12-25
 
-Local synthetic measurements on `feat/m5-implementation`; no hosted CI result or
-production-capacity claim. AMD Ryzen 5 5600H, 12 logical processors, native Windows
+Synthetic measurements on published `feat/m5-implementation`; all nine source
+[CI checks](https://github.com/Shellghostt/QueueLens/actions/runs/51676513194) passed at `51146a8`. No production-capacity claim. AMD Ryzen 5 5600H, 12 logical processors, native Windows
 amd64 Go 1.26.12; Docker Desktop engine 29.9.2 hosts PostgreSQL 16.16 and Redis 7.2.
 SDK overhead is measured separately in Linux Go 1.26.12 / Node 22.22.3 containers.
 No SDK hot-path source changed.
@@ -39,7 +39,7 @@ every long-lived leak.
 An earlier idle-background run passed at 20.814ms p95; a tmpfs run with real
 concurrent writes passed at 18.955ms p95. The table above uses the final disk-backed
 run. The benchmark is wired into the existing
-PostgreSQL integration CI job, but that new hosted run awaits publication.
+PostgreSQL integration CI job; the hosted run passed as recorded below.
 
 ## Preserved storage and SDK budgets
 
@@ -72,3 +72,12 @@ queue detail 35.209ms, jobs 17.061ms, job 12.216ms, workers 10.099ms and queues
 removed 20 expired runs. Zero read/write/availability/lag errors. The 500,001-row
 metric work-limit test passed. [Raw results and plans](m5-regression-results.json)
 also retain the M3 and SDK measurements above.
+
+## Hosted CI
+
+At source `51146a8`, the [integration job](https://github.com/Shellghostt/QueueLens/actions/runs/51676513194) passed the same analytics gate:
+p50 4.045ms, p95 **4.770ms**, max 6.389ms over 100 full 720-hour responses after
+five warmups, with 33 concurrent write/project/rollup/maintenance cycles.
+Post-GC heap was 1,081,688 to 1,163,304 bytes; goroutines 4 to 5.
+All nine CI jobs passed, including Windows/Linux/macOS builds/tests and SDK overhead.
+Local and hosted timing differences do not establish a production latency estimate.

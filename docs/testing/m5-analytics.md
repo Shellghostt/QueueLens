@@ -1,8 +1,9 @@
 # M5 validation — 2026-12-25
 
-Scope: QL-023–QL-026 on local `feat/m5-implementation`, based on merged M4
-`40aabed`. Accepted ADR 0012 precedes implementation. The branch is not pushed;
-hosted Windows/Linux/macOS CI and merge readiness remain pending publication.
+Scope: QL-023–QL-026 on published `feat/m5-implementation`, based on merged M4
+`40aabed`. Accepted ADR 0012 precedes implementation. All nine [hosted CI checks](https://github.com/Shellghostt/QueueLens/actions/runs/51676513194)
+passed at `51146a8`: Windows/Linux/macOS build/race tests, PostgreSQL/Redis integration,
+container, SDK overhead/audit, frontend, lint and vulnerability scan. M5 remains unmerged.
 
 ## Implemented checks
 
@@ -70,8 +71,8 @@ was patched, reinstalled and audited clean. Go/native container patch pins are
 
 Review [ADR 0012](../adr/0012-m5-rollups-and-alerts.md), migration 0005,
 [OpenAPI](../../api/openapi.yaml) and the [usage guide](../guides/analytics-alerts.md).
-Publication and hosted CI are the remaining release gates. No merge or release
-was performed. Multi-instance coordination and the Asynq adapter remain M6.
+The source publication and CI gates passed. No pull request, merge or release
+was performed for M5. Multi-instance coordination and the Asynq adapter remain M6.
 
 The M4 regression also passed: 100 queues, 100,000 jobs, 300,000 attempts over
 30 days; 252 valid browser-session HTTP reads, zero failed/unavailable/unknown-lag
@@ -82,3 +83,13 @@ Raw samples and plans: [regression results](../benchmarks/m5-regression-results.
 
 All task-owned PostgreSQL/Redis containers and their disposable storage were
 removed after validation. User infrastructure and data were not reset.
+
+## Publication evidence
+
+The user authorized pushing M5. Source `51146a8` was pushed to GitHub and all nine
+[jobs](https://github.com/Shellghostt/QueueLens/actions/runs/51676513194) passed. The hosted 72,000-row / 100-queue / 720-hour analytics
+benchmark returned 100 valid full responses: p50 4.045ms, p95 **4.770ms**, max
+6.389ms, with 33 completed concurrent write/project/rollup/maintenance cycles.
+Post-GC live heap was 1,081,688 to 1,163,304 bytes and goroutines 4 to 5.
+The unchanged p95 gate is <300ms. These hosted values are separate from the local
+measurements above. This subsequent commit updates documentation only.

@@ -1,7 +1,7 @@
 # Analytics and alerts
 
-M5 is implemented on the local `feat/m5-implementation` branch. Hosted CI and
-publication are pending. M4 merged through PR #5 at `40aabed`.
+M5 is published on `feat/m5-implementation`, with all nine [CI checks](https://github.com/Shellghostt/QueueLens/actions/runs/51676513194)
+passing at `51146a8`. It remains unmerged. M4 merged through PR #5 at `40aabed`.
 
 ## Read analytics
 

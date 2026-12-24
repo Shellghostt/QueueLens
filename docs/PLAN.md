@@ -37,7 +37,7 @@ that recorded main was `209707149e25701d8b4f8c896d6402226498cd3d`, with successf
 [main CI](https://github.com/Shellghostt/QueueLens/actions/runs/43827229518).
 M4 is **implemented and verified locally and in CI** on `feat/m4-implementation`.
 [PR #5](https://github.com/Shellghostt/QueueLens/pull/5) merged at `40aabed`.
-M5 is implemented locally on `feat/m5-implementation`; hosted CI remains pending publication.
+M5 is published on `feat/m5-implementation`; all nine [CI checks](https://github.com/Shellghostt/QueueLens/actions/runs/51676513194) passed at `51146a8`. No merge or release is claimed.
 See [M5 validation](testing/m5-analytics.md) and accepted [ADR 0012](adr/0012-m5-rollups-and-alerts.md).
 [M4 requirements](phases/M4.md), accepted [ADR 0011](adr/0011-m4-query-and-dashboard-contract.md),
 [validation](testing/m4-dashboard.md) and [measurements](benchmarks/m4-dashboard.md) map the bounded
@@ -48,7 +48,7 @@ project: QueueLens
 status: mvp
 version: 0.1.0
 builds: true
-functional: partial            # M1–M4 merged; M5 local checks, hosted CI pending
+functional: partial            # M1–M4 merged; M5 verified locally and in CI; unmerged
 
 implemented:
   - repository skeleton
@@ -620,10 +620,10 @@ measurements and passing branch/PR CI. QL-019's existing M3 routes are preserved
 | QL-020 | Dashboard scaffolding | QL-019 | M4 | Merged via PR #5 |
 | QL-021 | Overview, queue detail and worker evidence views | QL-020 | M4 | Merged via PR #5 |
 | QL-022 | Paginated retained-attempt timeline and history limitations | QL-019, QL-021 | M4 | Merged via PR #5 |
-| QL-023 | Hourly rollups and percentiles | QL-015 | M5 | Local validation passed; hosted CI pending |
-| QL-024 | Alert rule evaluation and dedup | QL-023 | M5 | Local validation passed; hosted CI pending |
-| QL-025 | Alert notification channel | QL-024 | M5 | Local validation passed; hosted CI pending |
-| QL-026 | Prometheus `/metrics` | QL-023 | M5 | Local validation passed; hosted CI pending |
+| QL-023 | Hourly rollups and percentiles | QL-015 | M5 | Published; local/CI passed at `51146a8` |
+| QL-024 | Alert rule evaluation and dedup | QL-023 | M5 | Published; local/CI passed at `51146a8` |
+| QL-025 | Alert notification channel | QL-024 | M5 | Published; local/CI passed at `51146a8` |
+| QL-026 | Prometheus `/metrics` | QL-023 | M5 | Published; local/CI passed at `51146a8` |
 | QL-027 | Multi-instance collector coordination | QL-008 | M6 | Not started |
 | QL-028 | Asynq adapter + conformance suite | QL-003 | M6 | Not started |
 | QL-029 | Capacity test and documentation | QL-027 | M6 | Not started |
