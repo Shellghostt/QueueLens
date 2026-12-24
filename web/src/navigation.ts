@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Route, View, WindowName } from './types'
 
-const views: View[] = ['overview', 'queues', 'queue', 'jobs', 'job', 'workers']
+const views: View[] = ['overview', 'queues', 'queue', 'jobs', 'job', 'workers', 'analytics', 'alerts', 'alert-rules']
 const windows: WindowName[] = ['1h', '24h', '7d', '30d']
 export const firstRoute: Route = { view: 'overview', queue: '', jobID: '', state: 'all', window: '1h', status: 'all', cursor: '' }
 

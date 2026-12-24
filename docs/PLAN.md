@@ -13,7 +13,7 @@ depends_on:
   - Redis 7.2
   - BullMQ (first supported queue ecosystem)
 created: 2026-11-13
-updated: 2026-11-21
+updated: 2026-12-25
 ---
 
 # QueueLens — Implementation Plan
@@ -33,10 +33,12 @@ The [M3 requirements](phases/M3.md) are the acceptance contract, with decisions 
 [Validation](testing/m3-lifecycle.md) and [measurements](benchmarks/m3-lifecycle.md) record actual gates,
 diagnosed failures and limits. The [development-tool audit](DEVELOPMENT-TOOLS.md) describes optional aids.
 The M3 documentation is also merged through [PR #4](https://github.com/Shellghostt/QueueLens/pull/4);
-current main is `209707149e25701d8b4f8c896d6402226498cd3d`, with successful
+that recorded main was `209707149e25701d8b4f8c896d6402226498cd3d`, with successful
 [main CI](https://github.com/Shellghostt/QueueLens/actions/runs/43827229518).
 M4 is **implemented and verified locally and in CI** on `feat/m4-implementation`.
-[PR #5](https://github.com/Shellghostt/QueueLens/pull/5) is open and unmerged.
+[PR #5](https://github.com/Shellghostt/QueueLens/pull/5) merged at `40aabed`.
+M5 is published on `feat/m5-implementation`; all nine [CI checks](https://github.com/Shellghostt/QueueLens/actions/runs/51676513194) passed at `51146a8`. No merge or release is claimed.
+See [M5 validation](testing/m5-analytics.md) and accepted [ADR 0012](adr/0012-m5-rollups-and-alerts.md).
 [M4 requirements](phases/M4.md), accepted [ADR 0011](adr/0011-m4-query-and-dashboard-contract.md),
 [validation](testing/m4-dashboard.md) and [measurements](benchmarks/m4-dashboard.md) map the bounded
 queries, selected-outcome read model, browser sessions, polling UI and actual gates.
@@ -46,7 +48,7 @@ project: QueueLens
 status: mvp
 version: 0.1.0
 builds: true
-functional: partial            # M1–M4 verified; M4 merge and M5 analytics/alerts remain
+functional: partial            # M1–M4 merged; M5 verified locally and in CI; unmerged
 
 implemented:
   - repository skeleton
@@ -72,10 +74,11 @@ implemented:
   - bounded queue/job/attempt reads and indexed selected-outcome metric windows
   - separate read-only browser sessions and embedded cancellable polling React dashboard
 
+  - bounded corrected hourly rollups and weighted duration histograms
+  - versioned alert rules, persisted episodes and leased HTTPS notification outbox
+  - read-only analytics/history views and authenticated queue Prometheus gauges
+
 not_implemented:
-  - metrics_hourly, alert_rules, alerts_fired tables
-  - analytics and rollups
-  - alerting
   - additional adapters (sqs, celery, sidekiq)
   - full prometheus exporter
 
@@ -221,7 +224,7 @@ metadata. SDK source is merged into `main`; this is not a claim of an npm/Go pac
 
 The M3 identity/projection schema and CHECK/index definitions are authoritative in
 [migration 0003](../migrations/0003_lifecycle.sql). The abbreviated model below includes M3 raw/run
-columns; metrics and alert tables remain planned M5 schemas.
+columns. M5 migration 0005 owns the implemented metrics and alert schemas.
 
 ```sql
 CREATE TABLE queue_events (
@@ -278,37 +281,11 @@ CREATE TABLE workers (
     last_seen   timestamptz NOT NULL DEFAULT now()
 );
 
--- Planned M5, not implemented:
-CREATE TABLE metrics_hourly (
-    queue        text NOT NULL,
-    bucket       timestamptz NOT NULL,
-    enqueued     integer NOT NULL DEFAULT 0,
-    completed    integer NOT NULL DEFAULT 0,
-    failed       integer NOT NULL DEFAULT 0,
-    p50_ms       integer,
-    p95_ms       integer,
-    p99_ms       integer,
-    PRIMARY KEY (queue, bucket)
-);
-
-CREATE TABLE alert_rules (
-    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    name        text NOT NULL,
-    kind        text NOT NULL CHECK (kind IN
-                ('queue_depth','failure_rate','p99_latency','stalled_jobs','worker_down')),
-    threshold   numeric NOT NULL,
-    window_s    integer NOT NULL DEFAULT 300,
-    enabled     boolean NOT NULL DEFAULT true
-);
-
-CREATE TABLE alerts_fired (
-    id          bigserial PRIMARY KEY,
-    rule_id     uuid NOT NULL REFERENCES alert_rules(id) ON DELETE CASCADE,
-    fired_at    timestamptz NOT NULL DEFAULT now(),
-    resolved_at timestamptz,
-    value       numeric NOT NULL,
-    payload     jsonb NOT NULL DEFAULT '{}'
-);
+-- M5: see migrations/0005_analytics_alerts.sql for exact DDL.
+-- metrics_hourly: bigint counts, fixed 864-bin histogram, nullable quantiles.
+-- alert_rules / alert_state / alerts_fired: versioned rules and durable episodes.
+-- alert_notifications: leased and fenced per-transition outbox.
+-- analytics_state / analytics_queue_state: bounded processing and prune evidence.
 ```
 
 M3 also creates `job_attempts` (one compact summary per retained attempt), `projection_state`
@@ -316,7 +293,7 @@ M3 also creates `job_attempts` (one compact summary per retained attempt), `proj
 Current/next two UTC months and the seven-day late-arrival month are created idempotently.
 Raw/history defaults are 30 days. A partition drop requires fully expired event-time bounds and
 receipts, no pending rows and checked metadata under finite locks; coarse retention can add nearly
-another month and backlog can extend it. Rollups/400-day retention remain M5.
+another month and backlog can extend it. M5 rollups default to 400-day retention, independently of raw/history cleanup.
 
 M3 stores provided protocol IDs with queue-scoped digest keys in a separate identity ledger.
 Identical retained IDs are no-ops; conflicting normalized content rolls back the storage batch.
@@ -367,8 +344,9 @@ history limitations. M4 adds the five `/v1/dashboard/*` routes above; legacy `/v
 The six same-origin `/dashboard/api/{overview,queues,queue,jobs,job,workers}` read routes use a separate
 browser session. `POST/GET/DELETE /dashboard/session` provide login/bootstrap/logout. Parameters,
 resource bounds, read-only session policy and rate meaning follow accepted ADR 0011. Broker retained
-set sizes are not monotonic counters. Timeseries and alert paths remain planned M5; OpenAPI lists
-only implemented API paths.
+set sizes are not monotonic counters. M5 adds `/v1/metrics/timeseries`, `/v1/alert-rules`
+(GET/POST/PATCH), `/v1/alerts`, three separate read-only browser routes and bearer-only queue metrics.
+OpenAPI lists implemented paths. See ADR 0012 for window, unknown, delivery and sampling semantics.
 
 One addition to the response shape: `rejected` holds one entry per rejected event
 (`{"index": 1, "id": "...", "reason": "job_id: is required"}`), so a producer can tell which event to
@@ -479,7 +457,9 @@ wins when both are set. Two variables the plan does not list are implemented as 
 `QUEUELENS_FLUSH_INTERVAL` is the maximum time an event waits in the buffer (default 250 ms).
 
 M3 implements raw/history retention and the lifecycle variables above, with canonical `QUEUELENS_*`
-spellings and `QUELENS_*` aliases. Rollup retention is still unimplemented M5 work; no rollup tables exist.
+spellings and `QUELENS_*` aliases. M5 adds `QUEUELENS_RETENTION_ROLLUP_DAYS` (default 400,
+1..4000) and optional `QUEUELENS_ALERT_WEBHOOK_URL` / `QUEUELENS_ALERT_WEBHOOK_TOKEN`.
+The channel requires HTTPS, never follows redirects, and records disabled delivery without a URL.
 Retention preserves unexpired receipts/pending raw rows and bounds projection cleanup; unresolved
 runs have an absolute first-receipt age cap. Very long jobs can lose projected history.
 
@@ -591,12 +571,12 @@ measurements and passing branch/PR CI. QL-019's existing M3 routes are preserved
 
 **Acceptance criteria**
 
-- [ ] Percentiles computed from real durations, not averages of averages
-- [ ] Alert fires once per window, not once per evaluation
-- [ ] Alert resolves automatically when the condition clears
-- [ ] Prometheus endpoint exposes queue depth, failure rate and collector lag
-- [ ] Analytics queries use rollups, never scan raw partitions
-- [ ] Dashboard p95 query < 300 ms for 30 days of hourly rollups after QL-023; record real workload/hardware
+- [x] Percentiles computed from real durations, not averages of averages
+- [x] Alert fires once per window, not once per evaluation
+- [x] Alert resolves automatically when the condition clears
+- [x] Prometheus endpoint exposes queue depth, failure rate and collector lag
+- [x] Analytics queries use rollups, never scan raw partitions
+- [x] Dashboard p95 query < 300 ms for 30 days of hourly rollups after QL-023; record real workload/hardware
 
 ### M6 — Scale and second adapter
 
@@ -636,14 +616,14 @@ measurements and passing branch/PR CI. QL-019's existing M3 routes are preserved
 | QL-017 | Observed/suspected stalls and worker-down suspicion | QL-015 | M3 | Done (merged) |
 | QL-018 | Retention and partition maintenance | QL-008 | M3 | Done (merged) |
 | QL-018A | Paginated failed/stalled/worker views and API contract | QL-017 | M3 | Done (merged) |
-| QL-019 | Bounded queue/job/attempt queries and observed metric windows | QL-015, QL-018A | M4 | Verified locally/CI; PR #5 open |
-| QL-020 | Dashboard scaffolding | QL-019 | M4 | Verified locally/CI; PR #5 open |
-| QL-021 | Overview, queue detail and worker evidence views | QL-020 | M4 | Verified locally/CI; PR #5 open |
-| QL-022 | Paginated retained-attempt timeline and history limitations | QL-019, QL-021 | M4 | Verified locally/CI; PR #5 open |
-| QL-023 | Hourly rollups and percentiles | QL-015 | M5 | Not started |
-| QL-024 | Alert rule evaluation and dedup | QL-023 | M5 | Not started |
-| QL-025 | Alert notification channel | QL-024 | M5 | Not started |
-| QL-026 | Prometheus `/metrics` | QL-023 | M5 | Partly done: the collector counters exist, the queue metrics do not |
+| QL-019 | Bounded queue/job/attempt queries and observed metric windows | QL-015, QL-018A | M4 | Merged via PR #5 |
+| QL-020 | Dashboard scaffolding | QL-019 | M4 | Merged via PR #5 |
+| QL-021 | Overview, queue detail and worker evidence views | QL-020 | M4 | Merged via PR #5 |
+| QL-022 | Paginated retained-attempt timeline and history limitations | QL-019, QL-021 | M4 | Merged via PR #5 |
+| QL-023 | Hourly rollups and percentiles | QL-015 | M5 | Published; local/CI passed at `51146a8` |
+| QL-024 | Alert rule evaluation and dedup | QL-023 | M5 | Published; local/CI passed at `51146a8` |
+| QL-025 | Alert notification channel | QL-024 | M5 | Published; local/CI passed at `51146a8` |
+| QL-026 | Prometheus `/metrics` | QL-023 | M5 | Published; local/CI passed at `51146a8` |
 | QL-027 | Multi-instance collector coordination | QL-008 | M6 | Not started |
 | QL-028 | Asynq adapter + conformance suite | QL-003 | M6 | Not started |
 | QL-029 | Capacity test and documentation | QL-027 | M6 | Not started |

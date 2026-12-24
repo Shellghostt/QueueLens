@@ -1,4 +1,5 @@
 import type { DashboardData, Route, Session } from './types'
+import type { AnalyticsSeries, AlertPage } from './analytics-types'
 
 export const MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 export class APIError extends Error {
@@ -40,6 +41,19 @@ export async function boundedJSON<T>(response: Response): Promise<T> {
 }
 
 export function queryPath(route: Route): string {
+  if (route.view === 'analytics') {
+    const until = Math.floor(Date.now() / 3600000) * 3600000
+    const hours = { '1h': 1, '24h': 24, '7d': 168, '30d': 720 }[route.window]
+    const q = new URLSearchParams({ queue: route.queue, step: '1h', from: new Date(until - hours * 3600000).toISOString(), to: new Date(until).toISOString() })
+    return `/dashboard/api/analytics?${q.toString()}`
+  }
+  if (route.view === 'alert-rules') return '/dashboard/api/alert-rules'
+  if (route.view === 'alerts') {
+    const q = new URLSearchParams({ limit: '100', status: route.status })
+    if (route.queue) q.set('queue', route.queue)
+    if (route.cursor) q.set('before', route.cursor)
+    return `/dashboard/api/alerts?${q.toString()}`
+  }
   const q = new URLSearchParams({ limit: '100' })
   if (route.cursor) q.set('cursor', route.cursor)
   if (route.view === 'overview' || route.view === 'queue') q.set('window', route.window)
@@ -50,13 +64,28 @@ export function queryPath(route: Route): string {
   return `/dashboard/api/${route.view}?${q.toString()}`
 }
 
-export async function readDashboard(path: string, signal: AbortSignal): Promise<DashboardData> {
+export async function readDashboard<T = DashboardData>(path: string, signal: AbortSignal): Promise<T> {
   const data = await withDeadline(signal, async boundedSignal => boundedJSON<DashboardData>(await fetch(path, { signal: boundedSignal, credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } })))
   if (data === null || typeof data !== 'object') throw new Error('Dashboard response is not an object.')
   for (const items of [data.queues?.items, data.jobs?.items, data.job?.attempts, data.items]) {
     if (items !== undefined && (!Array.isArray(items) || items.length > 200)) throw new Error('Dashboard page exceeds the item limit or has invalid items.')
   }
-  return data
+  if (path.startsWith('/dashboard/api/analytics?')) {
+    const series = data as unknown as AnalyticsSeries
+    if (typeof series.available !== 'boolean' || !Array.isArray(series.points) || series.points.length > 744 || !Array.isArray(series.limitations) || series.limitations.length > 16) throw new Error('Invalid bounded analytics response.')
+    for (const point of series.points) {
+      if (typeof point.available !== 'boolean' || typeof point.at !== 'string' || !Number.isFinite(Date.parse(point.at))) throw new Error('Invalid analytics point.')
+      for (const value of [point.p50_ms, point.p95_ms, point.p99_ms, point.completed, point.failed, point.duration_count]) {
+        if (value !== null && (!Number.isSafeInteger(value) || value < 0)) throw new Error('Invalid analytics value.')
+      }
+    }
+  }
+  if (path.startsWith('/dashboard/api/alerts?')) {
+    const next = (data as unknown as AlertPage).next_before
+    if (next !== null && (!Number.isSafeInteger(next) || next < 1)) throw new Error('Invalid alert page cursor.')
+  }
+  if (path === '/dashboard/api/alert-rules' && (!Array.isArray(data.items) || data.items.length > 100)) throw new Error('Invalid rule page.')
+  return data as unknown as T
 }
 export async function sessionRequest(method: 'GET' | 'POST', signal: AbortSignal, password?: string): Promise<Session> {
   return withDeadline(signal, async boundedSignal => {

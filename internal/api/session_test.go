@@ -76,7 +76,7 @@ func TestBrowserSessionReadOnlyOriginLogoutExpiryAndRestart(t *testing.T) {
 	if w := request("GET", "/dashboard/api/overview", "https://attacker.example", "", cookie); w.Code != 403 || w.Header().Get("Access-Control-Allow-Origin") != "" {
 		t.Fatal("cross origin read", w.Code)
 	}
-	for _, path := range []string{"/v1/queues", "/v1/dashboard/overview", "/v1/events", "/v1/workers/heartbeat"} {
+	for _, path := range []string{"/v1/queues", "/v1/dashboard/overview", "/v1/events", "/v1/workers/heartbeat", "/v1/alert-rules", "/v1/alerts", "/v1/metrics/timeseries"} {
 		method := "GET"
 		if strings.Contains(path, "events") || strings.Contains(path, "heartbeat") {
 			method = "POST"
@@ -85,7 +85,7 @@ func TestBrowserSessionReadOnlyOriginLogoutExpiryAndRestart(t *testing.T) {
 			t.Fatal("viewer reached admin route", path, w.Code)
 		}
 	}
-	for _, path := range []string{"/dashboard/api/events", "/dashboard/api/workers/heartbeat", "/dashboard/api/http://evil.example"} {
+	for _, path := range []string{"/dashboard/api/events", "/dashboard/api/workers/heartbeat", "/dashboard/api/alert-rules", "/dashboard/api/alerts", "/dashboard/api/analytics", "/dashboard/api/http://evil.example"} {
 		if w := request("POST", path, opts.DashboardAccess.Origin, `{}`, cookie); w.Code == 200 || w.Code == 202 {
 			t.Fatal("mutation proxy", path)
 		}

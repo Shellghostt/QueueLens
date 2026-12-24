@@ -69,7 +69,8 @@ func newLifecycleFixture(t *testing.T, migrate bool) lifecycleFixture {
 		_ = conn.Close(cleanup)
 		// Only these tables in this freshly generated test schema are removed.
 		if strings.HasPrefix(schema, "ql_m3_") && len(schema) == 22 {
-			for _, name := range []string{"job_attempts", "pruned_jobs", "job_runs", "event_identities",
+			for _, name := range []string{"alert_notifications", "alert_state", "alerts_fired", "alert_rules", "metrics_hourly", "analytics_state", "analytics_queue_state",
+				"job_attempts", "pruned_jobs", "job_runs", "event_identities",
 				"projection_state", "workers", "queue_events", "schema_migrations"} {
 				if _, dropErr := root.Exec(cleanup, "DROP TABLE IF EXISTS "+pgx.Identifier{schema, name}.Sanitize()); dropErr != nil {
 					t.Errorf("remove disposable table: %v", dropErr)

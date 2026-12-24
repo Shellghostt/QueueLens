@@ -6,13 +6,15 @@ import { Button } from './components/ui/button'
 import { queryPath, revokeSession, sessionRequest } from './api'
 import { routeURL, useNavigation } from './navigation'
 import { usePoll } from './use-poll'
+import { AnalyticsViews } from './AnalyticsViews'
+import type { AnalyticsData } from './analytics-types'
 import type { BrokerQueue, DashboardData, Evidence, History, JobDetail, JobItem, Metric, Route, Session, State, View } from './types'
 
 const number = (value: number) => new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value)
 const date = (value: string | null) => value ? new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'medium' }) : 'Unknown'
 const dateUTC = (value: string) => new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'UTC' })
 const stateLabels: Record<State, string> = { enqueued: 'Enqueued', started: 'Started', completed: 'Completed', failed: 'Failed', retried: 'Retried', stalled: 'Stalled · observed' }
-const titles: Record<View, string> = { overview: 'Overview', queues: 'Queues', queue: 'Queue detail', jobs: 'Observed jobs', job: 'Job timeline', workers: 'Workers' }
+const titles: Record<View, string> = { overview: 'Overview', queues: 'Queues', queue: 'Queue detail', jobs: 'Observed jobs', job: 'Job timeline', workers: 'Workers', analytics: 'Latency analytics', alerts: 'Alert history', 'alert-rules': 'Alert rules' }
 
 function Logo() { return <span className="brand"><span className="brand-icon"><Layers3 size={20} /></span>QueueLens<span className="brand-dot">.</span></span> }
 function Notice({ children, tone = 'info' }: { children: ReactNode; tone?: 'info' | 'warning' }) {
@@ -72,12 +74,14 @@ export function App() {
 
 function Dashboard({ onUnauthorized, onLogout }: { onUnauthorized: () => void; onLogout: () => void }) {
   const { route, navigate } = useNavigation()
-  const poll = usePoll(queryPath(route), onUnauthorized)
+  const isAnalytics = ['analytics', 'alerts', 'alert-rules'].includes(route.view)
+  const poll = usePoll<DashboardData | AnalyticsData>(route.view === 'analytics' && !route.queue ? null : queryPath(route), onUnauthorized)
+  const data = poll.data as DashboardData | null
   const [mobileOpen, setMobileOpen] = useState(false)
   const go = (next: Partial<Route>) => { navigate(next); setMobileOpen(false) }
   const links = <><div className="nav-label">WORKSPACE</div>{([
-    ['overview', Activity, 'Overview'], ['queues', Layers3, 'Queues'], ['jobs', ListFilter, 'Observed jobs'], ['workers', Users, 'Workers'],
-  ] as const).map(([view, Icon, title]) => <Link key={view} to={{ view }} navigate={go} className={`nav-link ${route.view === view || view === 'queues' && route.view === 'queue' ? 'nav-active' : ''}`}><Icon size={18} />{title}{(route.view === view) && <span className="nav-active-dot" />}</Link>)}</>
+    ['overview', Activity, 'Overview'], ['queues', Layers3, 'Queues'], ['jobs', ListFilter, 'Observed jobs'], ['workers', Users, 'Workers'], ['analytics', Activity, 'Latency analytics'], ['alerts', TriangleAlert, 'Alert history'], ['alert-rules', ListFilter, 'Alert rules'],
+  ] as const).map(([view, Icon, title]) => <Link key={view} to={{ view, ...(view === 'analytics' ? { queue: route.queue, window: '24h' } : {}) }} navigate={go} className={`nav-link ${route.view === view || view === 'queues' && route.view === 'queue' ? 'nav-active' : ''}`}><Icon size={18} />{title}{(route.view === view) && <span className="nav-active-dot" />}</Link>)}</>
   return <div className="app-shell"><a className="skip-link" href="#content">Skip to content</a>
     <aside className="sidebar"><Logo /><nav aria-label="Main navigation">{links}</nav><div className="sidebar-bottom"><div className="source-marker"><span />Broker + captured telemetry</div><p>Evidence from retained observations.</p><Button variant="ghost" onClick={onLogout}><LogOut size={16} />Sign out</Button></div></aside>
     <div className="main-shell"><header className="topbar"><div className="mobile-brand"><Logo /></div>
@@ -85,18 +89,19 @@ function Dashboard({ onUnauthorized, onLogout }: { onUnauthorized: () => void; o
         <Dialog.Portal><Dialog.Overlay className="dialog-overlay" /><Dialog.Content className="mobile-dialog"><Dialog.Title className="sr-only">Dashboard navigation</Dialog.Title><Dialog.Description className="sr-only">Choose a dashboard view.</Dialog.Description><Logo /><Dialog.Close asChild><Button variant="ghost" className="dialog-close" aria-label="Close navigation"><X size={20} /></Button></Dialog.Close><nav aria-label="Mobile navigation">{links}</nav><Button variant="outline" onClick={onLogout}><LogOut size={16} />Sign out</Button></Dialog.Content></Dialog.Portal>
       </Dialog.Root><div className="breadcrumb">Workspace<ChevronRight size={14} /><span>{titles[route.view]}</span></div><div className="topbar-right"><span className="read-access"><ShieldCheck size={14} />Read access</span><span className="avatar">QL</span></div></header>
       <main id="content" className="content"><div className="page-heading"><div><p className="eyebrow">OBSERVE · UNDERSTAND</p><h1>{titles[route.view]}</h1><p className="muted">{route.view === 'overview' ? 'Broker state, selected outcomes, and the evidence behind them.' : route.view === 'queue' ? route.queue : route.view === 'job' ? route.jobID : 'Explore the current bounded page of retained observations.'}</p></div>
-        <div className="heading-actions"><span className={`poll-marker ${poll.stale ? 'is-stale' : ''}`}><span />{poll.stale ? 'Stale data' : 'Refreshes every 5s'}</span>{['overview', 'queue'].includes(route.view) && <label className="compact-label"><Clock3 size={15} /><span className="sr-only">Metric window</span><select aria-label="Metric window" value={route.window} onChange={e => go({ ...route, window: e.target.value as Route['window'], cursor: '' })}><option value="1h">Last hour</option><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select></label>}</div></div>
+        <div className="heading-actions"><span className={`poll-marker ${poll.stale ? 'is-stale' : ''}`}><span />{poll.stale ? 'Stale data' : 'Refreshes every 5s'}</span>{['overview', 'queue', 'analytics'].includes(route.view) && <label className="compact-label"><Clock3 size={15} /><span className="sr-only">Metric window</span><select aria-label="Metric window" value={route.window} onChange={e => go({ ...route, window: e.target.value as Route['window'], cursor: '' })}><option value="1h">Last hour</option><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select></label>}</div></div>
         {poll.error && <div role="alert"><Notice tone="warning">{poll.error} {poll.data ? 'Showing the last successful read. Updates retry with backoff.' : 'No successful read is available yet. Updates retry with backoff.'}</Notice></div>}
-        {!poll.data && !poll.error && <div role="status" className="loading skeleton"><div /><div /><div /><p>Reading bounded observations…</p></div>}
-        {poll.data && <>
-          {route.view === 'overview' && <Overview data={poll.data} navigate={go} />}
-          {route.view === 'queues' && <QueueTable queues={poll.data.queues?.items ?? []} errors={poll.data.queues?.adapter_errors ?? {}} navigate={go} />}
-          {route.view === 'queue' && <><MetricsCards metrics={poll.data.metrics} broker={poll.data.broker ? [poll.data.broker] : null} scope="This queue" />{!poll.data.broker && <Notice>There is no current broker view for this queue. Retained job observations can still be available.</Notice>}<JobTable key={route.queue} data={poll.data} route={route} navigate={go} /></>}
-          {route.view === 'jobs' && <JobTable key={route.queue} data={poll.data} route={route} navigate={go} />}
-          {route.view === 'job' && poll.data.job && <Timeline job={poll.data.job} navigate={go} />}
-          {route.view === 'workers' && <Workers data={poll.data} route={route} navigate={go} />}
-          <Pagination route={route} next={poll.data.queues?.next_cursor ?? poll.data.jobs?.next_cursor ?? poll.data.job?.next_cursor ?? poll.data.next_cursor} navigate={go} />
-          <EvidenceFooter evidence={poll.data} updatedAt={poll.updatedAt} />
+        {!poll.data && !poll.error && !(route.view === 'analytics' && !route.queue) && <div role="status" className="loading skeleton"><div /><div /><div /><p>Reading bounded observations…</p></div>}
+        {isAnalytics && <AnalyticsViews route={route} data={poll.data as AnalyticsData | null} navigate={go} />}
+        {data && !isAnalytics && <>
+          {route.view === 'overview' && <Overview data={data} navigate={go} />}
+          {route.view === 'queues' && <QueueTable queues={data.queues?.items ?? []} errors={data.queues?.adapter_errors ?? {}} navigate={go} />}
+          {route.view === 'queue' && <><MetricsCards metrics={data.metrics} broker={data.broker ? [data.broker] : null} scope="This queue" />{!data.broker && <Notice>There is no current broker view for this queue. Retained job observations can still be available.</Notice>}<JobTable key={route.queue} data={data} route={route} navigate={go} /></>}
+          {route.view === 'jobs' && <JobTable key={route.queue} data={data} route={route} navigate={go} />}
+          {route.view === 'job' && data.job && <Timeline job={data.job} navigate={go} />}
+          {route.view === 'workers' && <Workers data={data} route={route} navigate={go} />}
+          <Pagination route={route} next={data.queues?.next_cursor ?? data.jobs?.next_cursor ?? data.job?.next_cursor ?? data.next_cursor} navigate={go} />
+          <EvidenceFooter evidence={data} updatedAt={poll.updatedAt} />
         </>}
       </main></div></div>
 }

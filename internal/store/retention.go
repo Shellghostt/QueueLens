@@ -41,7 +41,7 @@ func (s *Store) MaintainBatch(ctx context.Context, now time.Time, policy lifecyc
 	if err = maintainPartitions(ctx, tx, rawFrom, &result); err != nil {
 		return result, err
 	}
-	if err = pruneRuns(ctx, tx, now, historyFrom, &result); err != nil {
+	if err = pruneRuns(ctx, tx, now, historyFrom, s.analyticsPolicy().Retention, &result); err != nil {
 		return result, err
 	}
 	deletes := []struct {
@@ -128,7 +128,7 @@ func maintainPartitions(ctx context.Context, tx pgx.Tx, rawFrom time.Time, resul
 	return err
 }
 
-func pruneRuns(ctx context.Context, tx pgx.Tx, now, historyFrom time.Time, result *MaintenanceBatch) error {
+func pruneRuns(ctx context.Context, tx pgx.Tx, now, historyFrom time.Time, rollupRetention time.Duration, result *MaintenanceBatch) error {
 	// Work on one bounded cohort; durable marks survive partial attempt cleanup.
 	if _, err := tx.Exec(ctx, `CREATE TEMP TABLE ql_prune_jobs (queue text,job_id text) ON COMMIT DROP;
 		INSERT INTO ql_prune_jobs SELECT queue,job_id FROM job_runs
@@ -153,8 +153,16 @@ func pruneRuns(ctx context.Context, tx pgx.Tx, now, historyFrom time.Time, resul
 		}
 		result.StartedPruning = marked.RowsAffected()
 	}
+	if _, err := tx.Exec(ctx, `INSERT INTO analytics_queue_state(queue,last_stalled_prune_at)
+		SELECT DISTINCT r.queue,$1::timestamptz FROM job_runs r JOIN ql_prune_jobs p ON p.queue=r.queue AND p.job_id=r.job_id WHERE r.state='stalled'
+		ON CONFLICT(queue) DO UPDATE SET last_stalled_prune_at=GREATEST(analytics_queue_state.last_stalled_prune_at,EXCLUDED.last_stalled_prune_at)`, now); err != nil {
+		return err
+	}
+	if _, err := rollupPending(ctx, tx, now, rollupRetention, maintenanceRows, true); err != nil {
+		return err
+	}
 	deleted, err := tx.Exec(ctx, `WITH expired AS (SELECT a.queue,a.job_id,a.attempt FROM job_attempts a
-		JOIN ql_prune_jobs p ON p.queue=a.queue AND p.job_id=a.job_id LIMIT 1000 FOR UPDATE OF a)
+		JOIN ql_prune_jobs p ON p.queue=a.queue AND p.job_id=a.job_id WHERE NOT a.analytics_pending LIMIT 1000 FOR UPDATE OF a)
 		DELETE FROM job_attempts a USING expired e WHERE a.queue=e.queue AND a.job_id=e.job_id AND a.attempt=e.attempt`)
 	if err != nil {
 		return err

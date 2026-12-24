@@ -3,7 +3,7 @@ info:
   title: QueueLens API
   version: 0.1.0
   description: |
-    Status: M4 implementation, unreleased. Only implemented paths appear here.
+    Status: M5 implementation, unreleased. Only implemented paths appear here.
     Adding a path before implementing it is treated as a documentation bug.
 
     The collector and the query API share one bearer token. Every path that
@@ -20,6 +20,114 @@ servers:
 security:
   - bearerAuth: []
 paths:
+  /v1/metrics/timeseries:
+    get: &AnalyticsRead
+      summary: Bounded hourly retained-attempt rollups and duration quantiles
+      description: |
+        Exact queue required. UTC whole-hour [from,to), maximum 30 days; defaults
+        to the last 24 closed hours. Steps 1h/6h/24h, at most 744 points, 250ms
+        database deadline and 2MiB response cap. Reads aggregate rows, never raw
+        events. Pending corrections return available=false, reason=analytics_backlog.
+        Missing buckets have null counts and percentiles, not invented zeros.
+        Supplied nonconflicting completion durations use weighted nearest-rank
+        864-bin histogram upper bounds: 0-63ms exact, larger values <3.125% high.
+        Coarse steps merge sample histograms, never hourly percentiles.
+      parameters:
+        - $ref: '#/components/parameters/RequiredQueue'
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: step, in: query, schema: { type: string, enum: [1h, 6h, 24h], default: 1h } }
+        - name: metric
+          in: query
+          schema: { type: string, enum: [all, enqueued, completed, failed, failure_rate, p50_latency, p95_latency, p99_latency], default: all }
+      responses: &AnalyticsResponses
+        '200':
+          description: Bounded observations with source, quantile_method and limitations
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnalyticsSeries' }
+        '400': { description: Invalid, duplicate, empty or unknown parameter }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { description: Database unavailable or deadline exceeded }
+  /v1/alert-rules:
+    get: &AlertRulesRead
+      summary: List at most 100 configured rules
+      responses:
+        '200':
+          description: Rules and max_rules=100
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/AlertRule' } }
+                  max_rules: { type: integer, const: 100 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { description: Rules unavailable }
+    post:
+      summary: Create a versioned rule using the administrator bearer token
+      description: |
+        Strict JSON, at most 8KiB. Required name, kind, threshold. Enabled defaults
+        true; live windows default 300s and metric windows 3600s. At most 100 rules.
+        No per-rule URL or credential. Unknown/stale evidence never fires or clears.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AlertRuleInput' }
+      responses:
+        '201': { description: Created rule with generated id and version=1 }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { description: Rule capacity reached }
+        '503': { description: Rule write unavailable }
+    patch:
+      summary: Change or disable an existing rule with an expected version
+      description: A change resolves any open episode using its original immutable rule and resets pending evaluation. Requires version in JSON.
+      parameters:
+        - { name: id, in: query, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AlertRuleInput' }
+      responses:
+        '200': { description: Updated rule with incremented version }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Unknown rule }
+        '409': { description: Stale expected version }
+        '503': { description: Rule write unavailable }
+  /v1/alerts:
+    get: &AlertsRead
+      summary: Bounded immutable alert episode history and latest delivery status
+      description: |
+        Live descending-ID keyset, not a cross-request snapshot. Each item includes
+        id, rule_id, rule snapshot, window_start, fired_at, resolved_at, value and
+        delivery. One episode per rule/window; an open episode spans windows without
+        reminders. Notification delivery is at least once, never exactly once.
+      parameters:
+        - { name: queue, in: query, schema: { type: string, maxLength: 256 } }
+        - { name: status, in: query, schema: { type: string, enum: [all, active, resolved], default: all } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 100 } }
+        - { name: before, in: query, schema: { type: integer, minimum: 1, maximum: 9007199254740991 } }
+      responses:
+        '200': { description: items (at most 200), next_before (nullable), consistency=live_id_keyset }
+        '400': { description: Invalid parameter }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { description: History unavailable }
+  /dashboard/api/analytics:
+    get:
+      <<: *AnalyticsRead
+      security: [{ dashboardSession: [] }]
+  /dashboard/api/alert-rules:
+    get:
+      <<: *AlertRulesRead
+      security: [{ dashboardSession: [] }]
+  /dashboard/api/alerts:
+    get:
+      <<: *AlertsRead
+      security: [{ dashboardSession: [] }]
   /v1/dashboard/overview:
     get: &DashboardOverview
       summary: One broker queue page and selected retained attempt outcomes
@@ -406,8 +514,10 @@ paths:
       summary: Collector counters in the Prometheus text format
       security: []
       description: |
-        M1 exposes the collector's own counters only. The Go runtime and
-        process metrics arrive with the full exporter in M5.
+          Public operational counters remain available. A valid administrator
+          bearer adds queue depth, last closed-hour failure fraction and collector
+          lag with explicit availability gauges and at most 200 queue labels.
+          Unknown evidence omits values; it is never exported as a healthy zero.
       responses:
         '200':
           description: The counters
@@ -477,6 +587,64 @@ components:
       type: http
       scheme: bearer
   schemas:
+    AnalyticsSeries:
+      type: object
+      required: [queue, from, until, step, metric, available, points, limitations, source, quantile_method]
+      properties:
+        queue: { type: string }
+        from: { type: string, format: date-time }
+        until: { type: string, format: date-time }
+        step: { type: string, enum: [1h, 6h, 24h] }
+        metric: { type: string }
+        available: { type: boolean }
+        reason: { type: string }
+        source: { type: string }
+        quantile_method: { type: string }
+        limitations: { type: array, items: { type: string } }
+        points:
+          type: array
+          maxItems: 744
+          items:
+            type: object
+            properties:
+              at: { type: string, format: date-time }
+              available: { type: boolean }
+              hours_observed: { type: integer }
+              hours_expected: { type: integer }
+              completed: { type: [integer, 'null'] }
+              failed: { type: [integer, 'null'] }
+              duration_count: { type: [integer, 'null'] }
+              p50_ms: { type: [integer, 'null'] }
+              p95_ms: { type: [integer, 'null'] }
+              p99_ms: { type: [integer, 'null'] }
+              failure_fraction: { type: [number, 'null'] }
+    AlertRuleInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1, maxLength: 128 }
+        kind: { type: string, enum: [queue_depth, failure_rate, p99_latency, stalled_jobs, worker_down] }
+        queue: { type: string, maxLength: 256 }
+        worker_id: { type: string, maxLength: 128 }
+        threshold: { type: number, minimum: 0 }
+        window_s: { type: integer, minimum: 10, maximum: 86400 }
+        enabled: { type: boolean }
+        version: { type: integer, minimum: 1 }
+      description: Metric windows must be whole hours; failure fraction threshold 0..1. Worker age threshold 60..86400s. Live counts are integers. Queue required except worker_down, which requires worker_id.
+    AlertRule:
+      type: object
+      required: [id, name, kind, queue, worker_id, threshold, window_s, enabled, version, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        kind: { type: string, enum: [queue_depth, failure_rate, p99_latency, stalled_jobs, worker_down] }
+        queue: { type: string }
+        worker_id: { type: string }
+        threshold: { type: number }
+        window_s: { type: integer }
+        enabled: { type: boolean }
+        version: { type: integer }
+        updated_at: { type: string, format: date-time }
     DashboardSession:
       type: object
       required: [authenticated, expires_at]

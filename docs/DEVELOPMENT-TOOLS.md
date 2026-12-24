@@ -77,3 +77,13 @@ State the branch and commit, read the phase/ADRs, refresh the graph after source
 the exact failing command, output and minimal synthetic fixture. Keep implementation on a feature
 branch. A skipped integration test must be reported as skipped, with its missing dependency; it is not
 a passing check. Preserve local Docker volumes and use disposable databases for migration tests.
+
+## M5 local verification
+
+The existing CodeGraph index was refreshed with `codegraph sync` after source changes;
+no new index or tool upgrade was introduced. MemGuard analyzed 15 frontend files
+with zero findings; deterministic client/component checks total 16 tests.
+Real PostgreSQL query/resource and unchanged SDK/storage gates are recorded in
+[M5 measurements](benchmarks/m5-analytics.md). Browser runtime setup was unavailable;
+no new visual/browser heap result is claimed. Eclipse MAT remains inapplicable to
+this Go/Node workload.

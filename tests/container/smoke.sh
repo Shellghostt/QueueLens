@@ -156,6 +156,33 @@ python3 -c 'import json,sys; d=json.load(sys.stdin); j=d["job"]; assert j["avail
 curl --fail --silent --show-error "${dashboard_headers[@]}" -b "$work/cookies" \
   "$url/dashboard/api/overview" >"$work/overview.json"
 python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["metrics"]["available"] and d["queues"]["source"]=="last_broker_poll", d' <"$work/overview.json"
+
+# M5 real background rollups, admin rules, disabled delivery, browser reads.
+rolled=false
+for (( i=0; i<30; i++ )); do
+  count=$(docker exec "$postgres" psql -U queuelens -Atc "SELECT count(*) FROM metrics_hourly WHERE queue='image-smoke' AND completed=1 AND duration_count=1 AND p99_ms=12")
+  if [[ $count == 1 ]]; then rolled=true; break; fi
+  sleep 1
+done
+[[ $rolled == true ]]
+curl --fail --silent --show-error -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+  --data '{"name":"container depth","kind":"queue_depth","queue":"image-smoke","threshold":0,"window_s":10}' \
+  "$url/v1/alert-rules" >"$work/rule.json"
+python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["version"]==1 and d["enabled"], d' <"$work/rule.json"
+notified=false
+for (( i=0; i<35; i++ )); do
+  count=$(docker exec "$postgres" psql -U queuelens -Atc "SELECT count(*) FROM alert_notifications WHERE status='disabled'")
+  if [[ $count == 1 ]]; then notified=true; break; fi
+  sleep 1
+done
+[[ $notified == true ]]
+for path in 'analytics?queue=image-smoke' alerts alert-rules; do
+  curl --fail --silent --show-error "${dashboard_headers[@]}" -b "$work/cookies" "$url/dashboard/api/$path" >"$work/m5.json"
+done
+[[ $(curl --silent --output /dev/null --write-out '%{http_code}' "${dashboard_headers[@]}" -b "$work/cookies" \
+  -H 'Content-Type: application/json' --data '{}' "$url/dashboard/api/alert-rules") == 405 ]]
+curl --fail --silent --show-error -H "Authorization: Bearer $token" "$url/metrics" >"$work/m5-metrics.txt"
+grep -q '^queuelens_queue_depth{queue="image-smoke"} 1' "$work/m5-metrics.txt"
 [[ $(curl --silent --output /dev/null --write-out '%{http_code}' \
   "${dashboard_headers[@]}" -b "$work/cookies" "$url/v1/dashboard/overview") == 401 ]]
 [[ $(curl --silent --output /dev/null --write-out '%{http_code}' \
@@ -164,4 +191,4 @@ python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["metrics"]["availa
   "${dashboard_headers[@]}" -b "$work/cookies" "$url/dashboard/api/overview") == 401 ]]
 docker stop --time 10 "$collector" >/dev/null
 [[ $(docker inspect --format '{{.State.ExitCode}}' "$collector") == 0 ]]
-printf 'QueueLens container: nonroot/read-only startup, migrations, Redis polling, auth, identity, lifecycle queries, embedded dashboard/session/timeline, heartbeats and shutdown passed.\n'
+printf 'QueueLens container: nonroot/read-only startup, migrations, Redis polling, auth, identity, lifecycle queries, embedded dashboard/session/timeline, M5 rollups/alerts/disabled delivery/private metrics, heartbeats and shutdown passed.\n'

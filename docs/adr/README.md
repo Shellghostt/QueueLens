@@ -15,6 +15,7 @@ Each file records one decision that was expensive to make and would be expensive
 | [0009](0009-copy-raw-evidence.md) | COPY raw evidence after fenced identity verification | accepted; refines 0008 |
 | [0010](0010-array-identity-verification.md) | Bounded array input for fenced identity verification | accepted; refines 0009 |
 | [0011](0011-m4-query-and-dashboard-contract.md) | M4 query bounds, dashboard evidence and access | accepted 2026-11-21; locally implemented M4 |
+| [0012](0012-m5-rollups-and-alerts.md) | Bounded hourly rollups, alert state and notification delivery | accepted before M5 code |
 
 New ADRs are numbered sequentially and never edited after acceptance. A changed mind gets a new ADR
 that supersedes the old one.

@@ -1,0 +1,2282 @@
+{
+  "date": "2026-12-25",
+  "status": "published_source_ci_passed_local_measurements_retained",
+  "m4_regression": {
+    "accepted_events": 2871,
+    "arch": "amd64",
+    "cache": "VACUUM ANALYZE, one EXPLAIN ANALYZE probe; first HTTP reads, warmup and all subsequent reads included",
+    "errors": 0,
+    "expired_maintenance_jobs": 20,
+    "expired_runs_removed": 20,
+    "global_metric_plan": [
+      {
+        "Plan": {
+          "Node Type": "Aggregate",
+          "Strategy": "Plain",
+          "Partial Mode": "Simple",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 24281.57,
+          "Total Cost": 24281.58,
+          "Plan Rows": 1,
+          "Plan Width": 16,
+          "Actual Startup Time": 112.488,
+          "Actual Total Time": 112.491,
+          "Actual Rows": 1,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 2138,
+          "Shared Read Blocks": 10,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Plans": [
+            {
+              "Node Type": "Limit",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 8.58,
+              "Total Cost": 19070.42,
+              "Plan Rows": 297780,
+              "Plan Width": 8,
+              "Actual Startup Time": 0.05,
+              "Actual Total Time": 95.218,
+              "Actual Rows": 300000,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 2138,
+              "Shared Read Blocks": 10,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Plans": [
+                {
+                  "Node Type": "Hash Join",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Join Type": "Anti",
+                  "Startup Cost": 8.58,
+                  "Total Cost": 19070.42,
+                  "Plan Rows": 297780,
+                  "Plan Width": 8,
+                  "Actual Startup Time": 0.049,
+                  "Actual Total Time": 77.064,
+                  "Actual Rows": 300000,
+                  "Actual Loops": 1,
+                  "Inner Unique": false,
+                  "Hash Cond": "((a.queue = r.queue) AND (a.job_id = r.job_id))",
+                  "Shared Hit Blocks": 2138,
+                  "Shared Read Blocks": 10,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Index Only Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Scan Direction": "Forward",
+                      "Index Name": "job_attempts_selected_time",
+                      "Relation Name": "job_attempts",
+                      "Alias": "a",
+                      "Startup Cost": 0.42,
+                      "Total Cost": 14521.12,
+                      "Plan Rows": 297780,
+                      "Plan Width": 28,
+                      "Actual Startup Time": 0.014,
+                      "Actual Total Time": 38.93,
+                      "Actual Rows": 300000,
+                      "Actual Loops": 1,
+                      "Index Cond": "((selected_at >= '2026-11-24 22:11:20+00'::timestamp with time zone) AND (selected_at < '2026-12-24 22:11:20+00'::timestamp with time zone))",
+                      "Rows Removed by Index Recheck": 0,
+                      "Heap Fetches": 0,
+                      "Shared Hit Blocks": 2137,
+                      "Shared Read Blocks": 10,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0
+                    },
+                    {
+                      "Node Type": "Hash",
+                      "Parent Relationship": "Inner",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Startup Cost": 8.14,
+                      "Total Cost": 8.14,
+                      "Plan Rows": 1,
+                      "Plan Width": 21,
+                      "Actual Startup Time": 0.004,
+                      "Actual Total Time": 0.005,
+                      "Actual Rows": 0,
+                      "Actual Loops": 1,
+                      "Hash Buckets": 1024,
+                      "Original Hash Buckets": 1024,
+                      "Hash Batches": 1,
+                      "Original Hash Batches": 1,
+                      "Peak Memory Usage": 8,
+                      "Shared Hit Blocks": 1,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Plans": [
+                        {
+                          "Node Type": "Index Only Scan",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Scan Direction": "Forward",
+                          "Index Name": "job_runs_pruning",
+                          "Relation Name": "job_runs",
+                          "Alias": "r",
+                          "Startup Cost": 0.12,
+                          "Total Cost": 8.14,
+                          "Plan Rows": 1,
+                          "Plan Width": 21,
+                          "Actual Startup Time": 0.004,
+                          "Actual Total Time": 0.004,
+                          "Actual Rows": 0,
+                          "Actual Loops": 1,
+                          "Heap Fetches": 0,
+                          "Shared Hit Blocks": 1,
+                          "Shared Read Blocks": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Dirtied Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "Planning": {
+          "Shared Hit Blocks": 77,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 0.911,
+        "Triggers": [],
+        "Execution Time": 112.545
+      }
+    ],
+    "go_version": "go1.26.12",
+    "gomaxprocs": 12,
+    "history_days": 30,
+    "logical_cpus": 12,
+    "maintenance_batches": 5,
+    "os": "windows",
+    "p50_ms": 11.9192,
+    "p95_ms": 81.7469,
+    "projected_events": 2871,
+    "request_seconds": 6.0479118,
+    "requests": 252,
+    "routes": {
+      "job": {
+        "requests": 42,
+        "p50_ms": 9.7995,
+        "p95_ms": 12.2161,
+        "max_ms": 12.6962
+      },
+      "jobs": {
+        "requests": 42,
+        "p50_ms": 13.3111,
+        "p95_ms": 17.0609,
+        "max_ms": 17.3597
+      },
+      "overview": {
+        "requests": 42,
+        "p50_ms": 76.7117,
+        "p95_ms": 93.1453,
+        "max_ms": 99.7317
+      },
+      "queue": {
+        "requests": 42,
+        "p50_ms": 25.1484,
+        "p95_ms": 35.2092,
+        "max_ms": 60.6475
+      },
+      "queues": {
+        "requests": 42,
+        "p50_ms": 5.5388,
+        "p95_ms": 6.7318,
+        "max_ms": 7.1295
+      },
+      "workers": {
+        "requests": 42,
+        "p50_ms": 8.429,
+        "p95_ms": 10.099,
+        "max_ms": 11.9192
+      }
+    },
+    "samples": [
+      {
+        "view": "overview",
+        "stage": "first_http_read_after_plan_probe",
+        "milliseconds": 93.1453,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "first_http_read_after_plan_probe",
+        "milliseconds": 5.3993,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "first_http_read_after_plan_probe",
+        "milliseconds": 60.6475,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "first_http_read_after_plan_probe",
+        "milliseconds": 16.1266,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "first_http_read_after_plan_probe",
+        "milliseconds": 12.5237,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "first_http_read_after_plan_probe",
+        "milliseconds": 9.0197,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "warmup",
+        "milliseconds": 77.2507,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "warmup",
+        "milliseconds": 5.5388,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "warmup",
+        "milliseconds": 25.5157,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "warmup",
+        "milliseconds": 14.6769,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "warmup",
+        "milliseconds": 10.479,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "warmup",
+        "milliseconds": 9.0607,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 85.3294,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.8737,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 26.9279,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 13.0021,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 10.0981,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 9.2344,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 87.6827,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.996,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 26.4688,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 17.0609,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 12.135,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.8257,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 83.7117,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.8745,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 30.1397,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 14.3284,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 9.5495,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.0138,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 76.7117,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.259,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 28.6545,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 17.3485,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 11.8702,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 9.1196,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 79.7317,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 6.2639,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 27.7865,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 14.2459,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 10.5605,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.7389,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 82.483,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 7.1295,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 26.9524,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 15.7705,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 11.5419,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 9.7212,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 76.4433,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.8715,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 30.0556,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 14.3538,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 11.6121,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.6567,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 83.3641,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.3019,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 27.8281,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 13.7903,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 10.1793,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.4998,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 77.8704,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.892,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 29.1716,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 13.4488,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 10.7571,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.429,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 81.1032,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.4668,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 24.4657,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 13.3965,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 9.7457,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.403,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 83.4319,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.0455,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 29.0637,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 15.168,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 9.7199,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.4293,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 99.7317,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.8449,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 24.8325,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 13.9907,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 9.7375,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.3369,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 77.2401,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.2448,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 25.0279,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 12.8226,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 9.2479,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.5832,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 76.6633,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.514,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 25.0116,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 14.8893,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 9.1625,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.8479,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 73.9405,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 6.7318,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 35.2092,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 15.4844,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 11.9757,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 10.099,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 77.5868,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.2698,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 26.0891,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 11.5974,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 12.2161,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.801,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 73.7837,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.5679,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 27.9726,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 12.4838,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 10.0133,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.3794,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 73.9126,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.3329,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 25.1484,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 14.1608,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 11.7282,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 7.963,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 81.7469,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 6.3837,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 24.37,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 13.3111,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 9.7995,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.2097,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 72.9905,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.3577,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 28.4521,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 12.8095,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 9.7152,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 7.5872,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 81.7807,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.7719,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 24.3972,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 14.3818,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 7.9724,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.4097,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 80.6482,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 6.895,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 27.7827,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 14.39,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 9.4873,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.4993,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 81.7587,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.9015,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 26.8625,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 12.2141,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 10.9787,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.4995,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 77.0704,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.8065,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 30.1726,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 16.834,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 11.116,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 11.9192,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 87.3462,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 6.1287,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 30.479,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 15.4694,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 10.2303,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 9.0131,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 76.2703,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.8769,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 23.3956,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 12.2403,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 9.0508,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.9165,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 68.8246,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.6555,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 22.5494,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 12.2966,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 10.0392,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 7.1942,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 69.0928,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 4.7902,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 23.3485,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 12.8564,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 9.4909,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.0953,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 66.8423,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 4.7253,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 23.2762,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 12.0532,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 8.959,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.6849,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 66.2564,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 4.7194,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 22.0945,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 12.1883,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 9.2196,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 7.3944,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 68.9986,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.2206,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 23.0733,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 13.2498,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 10.1923,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 7.4645,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 67.9003,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.2632,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 22.6825,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 11.6141,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 10.0673,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.3226,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 68.6524,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 4.7363,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 23.1508,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 11.6983,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 7.9108,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 7.4424,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 68.6514,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 4.7784,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 24.0678,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 13.0678,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 8.9714,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 7.8951,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 76.2389,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.8328,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 20.4886,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 12.1576,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 8.946,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 7.5182,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 70.2335,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 4.9308,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 23.2601,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 12.6165,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 8.0517,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 8.0241,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 67.218,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 4.751,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 22.7064,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 13.3063,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 9.4397,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 7.4178,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 67.4961,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 4.7368,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 22.2338,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 11.606,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 9.03,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 7.3365,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 68.8949,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 5.8375,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 20.6473,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 11.5975,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 9.6912,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 7.9223,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "overview",
+        "stage": "sample",
+        "milliseconds": 97.536,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "queues",
+        "stage": "sample",
+        "milliseconds": 6.4238,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "queue",
+        "stage": "sample",
+        "milliseconds": 35.8042,
+        "status": 200,
+        "metrics_available": true,
+        "lag_known": true
+      },
+      {
+        "view": "jobs",
+        "stage": "sample",
+        "milliseconds": 17.3597,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "job",
+        "stage": "sample",
+        "milliseconds": 12.6962,
+        "status": 200,
+        "lag_known": true
+      },
+      {
+        "view": "workers",
+        "stage": "sample",
+        "milliseconds": 11.2983,
+        "status": 200,
+        "lag_known": true
+      }
+    ],
+    "seed_attempts": 300000,
+    "seed_jobs": 100000,
+    "seed_queues": 100,
+    "seed_seconds": 16.5423622,
+    "unavailable_metrics": 0,
+    "unknown_lag": 0,
+    "write_errors": 0
+  },
+  "m3_regression": {
+    "go_version": "go1.26.12",
+    "gomaxprocs": 12,
+    "Events": 300000,
+    "RawRows": 300000,
+    "RunRows": 100000,
+    "DurationSeconds": 60.0003457,
+    "EventsPerSecond": 4999.97119183265,
+    "HTTPP50MS": 4.4397,
+    "HTTPP99MS": 9.0342,
+    "StorageBatch500P50MS": 24.6692,
+    "StorageBatch500P99MS": 70.337,
+    "DrainSeconds": 0.3390028,
+    "PeakLiveHeapBytes": 5206656,
+    "PeakPendingRows": 1000,
+    "PeakGoroutines": 12,
+    "PeakLagSeconds": 0.200899,
+    "samples": [
+      {
+        "seconds": 5.0082854,
+        "live_heap_bytes": 4575640,
+        "goroutines": 11,
+        "pending_rows": 0,
+        "lag_seconds": 0
+      },
+      {
+        "seconds": 10.004134,
+        "live_heap_bytes": 4313128,
+        "goroutines": 12,
+        "pending_rows": 1000,
+        "lag_seconds": 0.1926021
+      },
+      {
+        "seconds": 15.0034366,
+        "live_heap_bytes": 3903616,
+        "goroutines": 12,
+        "pending_rows": 1000,
+        "lag_seconds": 0.1899897
+      },
+      {
+        "seconds": 20.0041397,
+        "live_heap_bytes": 4013328,
+        "goroutines": 12,
+        "pending_rows": 1000,
+        "lag_seconds": 0.1913818
+      },
+      {
+        "seconds": 25.0042143,
+        "live_heap_bytes": 3942792,
+        "goroutines": 12,
+        "pending_rows": 1000,
+        "lag_seconds": 0.1938524
+      },
+      {
+        "seconds": 30.005606,
+        "live_heap_bytes": 3961928,
+        "goroutines": 12,
+        "pending_rows": 1000,
+        "lag_seconds": 0.1947741
+      },
+      {
+        "seconds": 35.0119589,
+        "live_heap_bytes": 5206656,
+        "goroutines": 11,
+        "pending_rows": 1000,
+        "lag_seconds": 0.200899
+      },
+      {
+        "seconds": 40.0058311,
+        "live_heap_bytes": 4012512,
+        "goroutines": 12,
+        "pending_rows": 1000,
+        "lag_seconds": 0.1940962
+      },
+      {
+        "seconds": 45.0063788,
+        "live_heap_bytes": 4032784,
+        "goroutines": 12,
+        "pending_rows": 1000,
+        "lag_seconds": 0.1936289
+      },
+      {
+        "seconds": 50.0107232,
+        "live_heap_bytes": 5064208,
+        "goroutines": 12,
+        "pending_rows": 1000,
+        "lag_seconds": 0.1987133
+      },
+      {
+        "seconds": 55.0070318,
+        "live_heap_bytes": 3835640,
+        "goroutines": 12,
+        "pending_rows": 1000,
+        "lag_seconds": 0.1956779
+      }
+    ]
+  },
+  "go_sdk": {
+    "added_p50_percent": 0.010091835704906238,
+    "added_p99_percent": 0.8877983493196462,
+    "baseline_p50_ns": 9909,
+    "baseline_p99_ns": 22415,
+    "jobs": 1000000,
+    "sdk_p50_ns": 9910,
+    "sdk_p99_ns": 22614,
+    "stats": {
+      "Emitted": 1010000,
+      "Sent": 0,
+      "Dropped": 1010000,
+      "Rejected": 0,
+      "Heartbeats": 0,
+      "HeartbeatErrors": 85,
+      "Buffered": 0
+    }
+  },
+  "typescript_sdk": {
+    "jobs": 1000000,
+    "baseline_p50_ns": 8998.00000115647,
+    "sdk_p50_ns": 9027.00000006007,
+    "baseline_p99_ns": 21361.000000069907,
+    "sdk_p99_ns": 21071.000000119966,
+    "added_p50_percent": 0.3222938308498957,
+    "added_p99_percent": -1.3576143436589638,
+    "sampled_bytes_per_successful_emit": 271.3408,
+    "stats": {
+      "emitted": 1010000,
+      "sent": 0,
+      "dropped": 1010000,
+      "rejected": 0,
+      "heartbeats": 0,
+      "heartbeatErrors": 1,
+      "buffered": 0
+    },
+    "sink": 243
+  },
+  "m5_rollups_disk": {
+    "p50_ms": 10.68,
+    "p95_ms": 22.506,
+    "max_ms": 27.586,
+    "heap_before": 1246688,
+    "heap_after": 1322088,
+    "goroutines_before": 4,
+    "goroutines_after": 3,
+    "rollup_rows": 72000,
+    "queues": 100,
+    "hours": 720,
+    "requests": 100,
+    "warmup_requests": 5,
+    "concurrent_cycles": 24,
+    "query_plan": "Limit  (cost=0.42..1090.22 rows=691 width=12)  ->  Index Scan using metrics_hourly_pkey on metrics_hourly  (cost=0.42..1090.22 rows=691 width=12)        Index Cond: ((queue = 'bench-000'::text) AND (bucket >= '2026-11-24 22:00:00+00'::timestamp with time zone) AND (bucket < '2026-12-24 22:00:00+00'::timestamp with time zone))",
+    "latency_samples": "aggregate_only; raw individual M5 HTTP samples were not emitted by this harness"
+  },
+  "hosted_ci": {
+    "source": "51146a88d3a099838132e2e1861e7c7a9b1e48e4",
+    "url": "https://github.com/Shellghostt/QueueLens/actions/runs/51676513194",
+    "successful_jobs": 9,
+    "analytics": {
+      "rollup_rows": 72000,
+      "queues": 100,
+      "hours": 720,
+      "requests": 100,
+      "warmup_requests": 5,
+      "p50_ms": 4.045,
+      "p95_ms": 4.77,
+      "max_ms": 6.389,
+      "concurrent_cycles": 33,
+      "heap_before": 1081688,
+      "heap_after": 1163304,
+      "goroutines_before": 4,
+      "goroutines_after": 5
+    }
+  }
+}

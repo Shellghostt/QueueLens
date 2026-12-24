@@ -79,6 +79,11 @@ m4-bench: export QUEUELENS_TEST_DATABASE_URL = $(POSTGRES_DSN)
 m4-bench:
 	go test -count=1 -timeout=180s -v ./tests/integration -run "^TestDashboard(ThirtyDayQueryBudget|MetricWorkLimit)$$"
 
+m5-bench: export QUEUELENS_RUN_M5_BENCH = 1
+m5-bench: export QUEUELENS_TEST_DATABASE_URL = $(POSTGRES_DSN)
+m5-bench:
+	go test -count=1 -timeout=180s -v ./tests/integration -run "^TestAnalyticsThirtyDayQueryBudget$$"
+
 lint: fmt vet
 	golangci-lint run ./...
 

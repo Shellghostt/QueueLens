@@ -19,6 +19,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/shellghostt/queuelens/internal/analytics"
 	"github.com/shellghostt/queuelens/internal/collector"
 	"github.com/shellghostt/queuelens/internal/config"
 	"github.com/shellghostt/queuelens/internal/dashboard"
@@ -44,6 +45,7 @@ type Server struct {
 	heartbeat func(context.Context, protocol.Heartbeat) error
 	lifecycle lifecycle.Reader
 	dashboard dashboard.Reader
+	analytics analytics.Reader
 }
 
 // Options configures a server.
@@ -59,6 +61,7 @@ type Options struct {
 	Heartbeat       func(context.Context, protocol.Heartbeat) error
 	Lifecycle       lifecycle.Reader
 	Dashboard       dashboard.Reader
+	Analytics       analytics.Reader
 	DashboardAccess config.DashboardAccess
 	DashboardAssets fs.FS
 }
@@ -93,6 +96,7 @@ func New(opts Options) http.Handler {
 		heartbeat: opts.Heartbeat,
 		lifecycle: opts.Lifecycle,
 		dashboard: opts.Dashboard,
+		analytics: opts.Analytics,
 	}
 
 	router := chi.NewRouter()
@@ -111,6 +115,11 @@ func New(opts Options) http.Handler {
 		private.Get("/v1/jobs/stalled", server.handleStalledJobs)
 		private.Get("/v1/jobs/suspected-stalled", server.handleSuspectedStalls)
 		private.Get("/v1/workers", server.handleWorkers)
+		private.Get("/v1/metrics/timeseries", server.handleAnalytics)
+		private.Get("/v1/alert-rules", server.handleAlertRules)
+		private.Post("/v1/alert-rules", server.handleSaveAlertRule)
+		private.Patch("/v1/alert-rules", server.handleSaveAlertRule)
+		private.Get("/v1/alerts", server.handleAlertHistory)
 		for _, view := range []string{"overview", "queues", "queue", "jobs", "job"} {
 			private.Get("/v1/dashboard/"+view, server.handleDashboard(view))
 		}
@@ -181,11 +190,32 @@ func (s *Server) handleReady(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ready"})
 }
 
-func (s *Server) handleMetrics(w http.ResponseWriter, _ *http.Request) {
+func (s *Server) handleMetrics(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
 	if err := s.metrics.WritePrometheus(w); err != nil {
 		s.logger.Error("write metrics", "error", err)
+	}
+	if s.token != "" && subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+s.token)) == 1 {
+		if s.analytics == nil {
+			_, _ = io.WriteString(w, "# TYPE queuelens_analytics_available gauge\nqueuelens_analytics_available 0\n")
+			return
+		}
+		views, _, err := s.queues.Page("", 200)
+		if err != nil {
+			_, _ = io.WriteString(w, "# TYPE queuelens_analytics_available gauge\nqueuelens_analytics_available 0\n")
+			return
+		}
+		names := make([]string, len(views))
+		for i, v := range views {
+			names[i] = v.Queue
+		}
+		text, err := s.analytics.Prometheus(r.Context(), names, s.now())
+		if err != nil {
+			_, _ = io.WriteString(w, "# TYPE queuelens_analytics_available gauge\nqueuelens_analytics_available 0\n")
+			return
+		}
+		_, _ = io.WriteString(w, "# TYPE queuelens_analytics_available gauge\nqueuelens_analytics_available 1\n"+text)
 	}
 }
 

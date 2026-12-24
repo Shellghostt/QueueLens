@@ -226,7 +226,8 @@ func mergeProjections(ctx context.Context, tx pgx.Tx, groups map[attemptKey]life
 		SELECT queue,job_id,attempt,summary,selected_state,selected_at,selected_conflict FROM jsonb_to_recordset($1::jsonb)
 		AS changed(queue text,job_id text,attempt smallint,summary jsonb,selected_state text,selected_at timestamptz,selected_conflict boolean)
 		ON CONFLICT (queue,job_id,attempt) DO UPDATE SET summary=EXCLUDED.summary,
-			selected_state=EXCLUDED.selected_state,selected_at=EXCLUDED.selected_at,selected_conflict=EXCLUDED.selected_conflict`, attemptJSON); err != nil {
+			selected_state=EXCLUDED.selected_state,selected_at=EXCLUDED.selected_at,selected_conflict=EXCLUDED.selected_conflict,
+			analytics_pending=true`, attemptJSON); err != nil {
 		return err
 	}
 	runUpdates := make([]runUpdate, 0, len(runs))
