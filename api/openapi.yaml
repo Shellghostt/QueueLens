@@ -632,12 +632,19 @@ components:
         version: { type: integer, minimum: 1 }
       description: Metric windows must be whole hours; failure fraction threshold 0..1. Worker age threshold 60..86400s. Live counts are integers. Queue required except worker_down, which requires worker_id.
     AlertRule:
-      allOf:
-        - $ref: '#/components/schemas/AlertRuleInput'
-        - type: object
-          properties:
-            id: { type: string, format: uuid }
-            updated_at: { type: string, format: date-time }
+      type: object
+      required: [id, name, kind, queue, worker_id, threshold, window_s, enabled, version, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        kind: { type: string, enum: [queue_depth, failure_rate, p99_latency, stalled_jobs, worker_down] }
+        queue: { type: string }
+        worker_id: { type: string }
+        threshold: { type: number }
+        window_s: { type: integer }
+        enabled: { type: boolean }
+        version: { type: integer }
+        updated_at: { type: string, format: date-time }
     DashboardSession:
       type: object
       required: [authenticated, expires_at]
