@@ -1,5 +1,5 @@
 export type State = 'enqueued' | 'started' | 'completed' | 'failed' | 'retried' | 'stalled'
-export type View = 'overview' | 'queues' | 'queue' | 'jobs' | 'job' | 'workers'
+export type View = 'overview' | 'queues' | 'queue' | 'jobs' | 'job' | 'workers' | 'analytics' | 'alerts' | 'alert-rules'
 export type WindowName = '1h' | '24h' | '7d' | '30d'
 export interface Route { view: View; queue: string; jobID: string; state: string; window: WindowName; status: string; cursor: string }
 export interface ProjectionLag {

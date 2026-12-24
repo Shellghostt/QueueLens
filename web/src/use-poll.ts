@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { APIError, readDashboard } from './api'
 import type { DashboardData } from './types'
 
-interface PollState { key: string; data: DashboardData | null; error: string | null; stale: boolean; updatedAt: Date | null }
+interface PollState<T> { key: string | null; data: T | null; error: string | null; stale: boolean; updatedAt: Date | null }
 const delays = [5000, 10000, 20000, 40000, 60000]
 
-export function usePoll(path: string, onUnauthorized: () => void) {
-  const [state, setState] = useState<PollState>({ key: path, data: null, error: null, stale: false, updatedAt: null })
+export function usePoll<T = DashboardData>(path: string | null, onUnauthorized: () => void) {
+  const [state, setState] = useState<PollState<T>>({ key: path, data: null, error: null, stale: false, updatedAt: null })
   useEffect(() => {
+    if (path === null) return
+    const requestPath = path
     let active = true
     let generation = 0
     let failures = 0
@@ -29,7 +31,7 @@ export function usePoll(path: string, onUnauthorized: () => void) {
       const current = ++generation
       controller = new AbortController()
       try {
-        const data = await readDashboard(path, controller.signal)
+        const data = await readDashboard<T>(requestPath, controller.signal)
         if (!active || current !== generation) return
         failures = 0
         setState({ key: path, data, stale: false, error: null, updatedAt: new Date() })
