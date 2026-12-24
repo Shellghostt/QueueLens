@@ -1,6 +1,6 @@
 # QueueLens Architecture
 
-**Status: M4 implemented/verified locally and in CI on `feat/m4-implementation`; [PR #5](https://github.com/Shellghostt/QueueLens/pull/5) is open/unmerged.**
+**Status: M4 merged at `40aabed`; M5 locally verified, publication and hosted CI pending.**
 M1–M3 remain complete and merged into main, with local and post-merge CI verification.
 [PR #2](https://github.com/Shellghostt/QueueLens/pull/2) merged at `12b5940` with the exact tested M3 tree.
 The collector, BullMQ adapter, both SDKs, producer-identity ledger, bounded job projections,
@@ -178,3 +178,17 @@ aborts route/filter/unmount changes, pauses hidden tabs and backs off failed rea
 visible stale data. Unauthorized/logout/expiry clears the view; timers/listeners are released.
 Metadata renders as text. Make/container production builds embed locked Vite assets behind a
 Go build tag; ordinary headless Go builds remain compatible. Hourly rollups/alerts remain M5.
+
+## M5 analytics and alerts
+
+Migration 0005 adds durable dirty/contribution state to compact attempts. A separate
+bounded worker subtracts prior contributions and adds corrected observations with
+the processed marker in the same transaction. Cleanup rolls up before pruning.
+Hourly rows retain counts and 864-bin duration histograms; coarse queries merge
+samples, not percentiles. Unknown hours and pending corrections remain explicit.
+
+Versioned rules use distinct persisted ticks, episode/window uniqueness and an
+atomic notification outbox. Expiring leases and tokens fence late acknowledgements;
+HTTPS delivery runs outside the transaction. Browser sessions expose GET only.
+A stalled-row prune marker prevents cleanup from manufacturing a healthy clear.
+See [ADR 0012](adr/0012-m5-rollups-and-alerts.md) and [guide](guides/analytics-alerts.md).

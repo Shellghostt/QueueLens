@@ -2,15 +2,15 @@
 
 > A self-hosted observability platform for distributed background job systems.
 
-![status](https://img.shields.io/badge/status-M4_verified-green)
+![status](https://img.shields.io/badge/status-M5_local_verified-blue)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 ![Go](https://img.shields.io/badge/go-1.26-00ADD8?logo=go&logoColor=white)
 
-**Status: M4 verified locally and in CI; [PR #5](https://github.com/Shellghostt/QueueLens/pull/5) is open and unmerged.**
-QueueLens collects BullMQ state, reconstructs retained attempts and now provides bounded queue/job
-reads, selected-outcome metrics and a React dashboard with separate read-only browser sessions.
-Missing telemetry leaves history, duration and retry exhaustion unknown. Hourly rollups and alerts
-remain M5. [M4 validation](docs/testing/m4-dashboard.md) records the local gates and limits.
+**Status: M4 merged; M5 implemented and locally verified on `feat/m5-implementation`.**
+QueueLens now includes corrected hourly rollups, weighted duration percentiles, versioned alert
+rules, durable HTTPS notifications, authenticated queue metrics and read-only analytics/history views.
+Missing telemetry remains unknown. [M5 validation](docs/testing/m5-analytics.md) records local checks;
+publication and hosted CI remain pending.
 M1–M3 remain merged into main.
 M3 merged through [PR #2](https://github.com/Shellghostt/QueueLens/pull/2) at `12b5940`.
 All eight [post-merge CI jobs](https://github.com/Shellghostt/QueueLens/actions/runs/43823539904)
@@ -38,10 +38,10 @@ job lifecycle directly: enqueued, started, retried, failed, stalled, completed.
 | Observed/suspected stalls and receipt-based worker-down suspicion | M3 | **Done (merged)** |
 | Persistent identity, bounded lifecycle projections and paginated evidence queries | M3 | **Done (merged)** |
 | Checked monthly partition maintenance and raw/history retention | M3 | **Done (merged)** |
-| Bounded dashboard queries, selected-outcome metrics and job timelines | M4 | **Verified; PR #5 open** |
-| Separate read-only browser session and bounded polling React UI | M4 | **Verified; PR #5 open** |
-| Historical performance analytics | M5 | Not started |
-| Configurable alerting | M5 | Not started |
+| Bounded dashboard queries, selected-outcome metrics and job timelines | M4 | **Merged** |
+| Separate read-only browser session and bounded polling React UI | M4 | **Merged** |
+| Historical performance analytics | M5 | Locally verified; CI pending |
+| Configurable alerting | M5 | Locally verified; CI pending |
 | Second queue adapter (Asynq) | M6 | Not started |
 
 ## Architecture
@@ -318,8 +318,8 @@ and [validation](docs/testing/m4-dashboard.md) record the locally implemented da
 | M1 | Adapter interface, Redis adapter and event collection | **Done** (v0.1.0) |
 | M2 | Worker instrumentation and heartbeat storage | **Done (merged)** |
 | M3 | Persistent identity, lifecycle evidence and checked retention | **Done (merged)** |
-| M4 | Dashboard with queue state and job timelines | **Verified locally and in CI; PR #5 open** |
-| M5 | Historical rollups, metrics and alerts | Not started |
+| M4 | Dashboard with queue state and job timelines | **Merged** |
+| M5 | Historical rollups, metrics and alerts | Locally verified; CI pending |
 | M6 | Horizontal scaling and Asynq adapter | Not started |
 
 This roadmap mirrors [docs/PLAN.md](docs/PLAN.md) section 11. If the two disagree, the plan is correct and
@@ -363,3 +363,9 @@ implemented behaviour.
 ## License
 
 Apache License 2.0 - see [LICENSE](LICENSE).
+
+## M5 analytics and alerts
+
+See the [analytics and alert guide](docs/guides/analytics-alerts.md),
+[validation](docs/testing/m5-analytics.md) and [30-day measurements](docs/benchmarks/m5-analytics.md).
+Run `make m5-bench` against disposable PostgreSQL to enforce the unchanged 300 ms p95 gate.

@@ -9,7 +9,8 @@ Thanks for taking the time. This document is deliberately short and specific.
 2. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - how the pieces fit together.
 3. [docs/adr/](docs/adr/) - decisions that have already been argued about. Do not relitigate them
    without a new ADR.
-4. [docs/phases/M4.md](docs/phases/M4.md) - planned queries/dashboard, dependency order and acceptance;
+4. [docs/phases/M5.md](docs/phases/M5.md) - rollups/alerts, dependency order and acceptance;
+   ADR 0012 is accepted. Preserve the merged [M4 contract](docs/phases/M4.md);
    preserve the implemented [M3 contract](docs/phases/M3.md) and ADRs 0006–0010. ADR 0011 is accepted;
    [M4 validation](docs/testing/m4-dashboard.md) records local and CI acceptance.
 5. [docs/DEVELOPMENT-TOOLS.md](docs/DEVELOPMENT-TOOLS.md) - CodeGraph freshness, static-analysis coverage
@@ -113,3 +114,7 @@ A change is done when:
 
 Issues labelled `good first issue` are scoped to be completable in one sitting, with the relevant files
 listed in the issue body. Claim one by commenting, then open a draft pull request early.
+
+M5 checks: `make m5-bench` requires disposable PostgreSQL and keeps the 300 ms p95
+budget unchanged. Notification tests use owned TLS receivers, never production channels.
+See [M5 validation](docs/testing/m5-analytics.md) for the exact tested scope.
